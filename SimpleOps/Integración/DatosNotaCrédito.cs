@@ -46,10 +46,6 @@ namespace SimpleOps.Integración {
 
         public DateTime VentaFechaHora { get; set; }
 
-        public DateTime? InicioPeríodoDescuento { get; set; }
-
-        public DateTime? FinPeríodoDescuento { get; set; }
-
         public List<DatosLíneaProducto> Líneas { get; set; } = null!; // Nunca es nulo (podría ser lista vacía), solo es para que no saque advertencia.
 
         #endregion Propiedades>

@@ -57,12 +57,6 @@ namespace SimpleOps.Modelo {
         public Venta? Venta { get; set; } // Obligatorio.
         public int VentaID { get; set; }
 
-        [NotMapped]
-        public DateTime? InicioPeríodoDescuento { get; set; } // La integración proporciona el período de compras para el XML de un descuento por volumen.
-
-        [NotMapped]
-        public DateTime? FinPeríodoDescuento { get; set; }
-
         public override List<LíneaNotaCréditoVenta> Líneas { get; set; } = new List<LíneaNotaCréditoVenta>();
 
         /// <summary>
