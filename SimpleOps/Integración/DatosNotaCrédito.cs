@@ -1,4 +1,4 @@
-﻿// Copyright Notice:
+// Copyright Notice:
 //
 // SimpleOps® is a free ERP software for small businesses and independents.
 // Copyright© 2021 Vixark (vixark@outlook.com).
@@ -45,6 +45,10 @@ namespace SimpleOps.Integración {
         public int VentaNúmero { get; set; }
 
         public DateTime VentaFechaHora { get; set; }
+
+        public DateTime? InicioPeríodoDescuento { get; set; }
+
+        public DateTime? FinPeríodoDescuento { get; set; }
 
         public List<DatosLíneaProducto> Líneas { get; set; } = null!; // Nunca es nulo (podría ser lista vacía), solo es para que no saque advertencia.
 

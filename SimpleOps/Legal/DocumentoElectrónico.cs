@@ -1,4 +1,4 @@
-﻿// Copyright Notice:
+// Copyright Notice:
 //
 // SimpleOps® is a free ERP software for small businesses and independents.
 // Copyright© 2021 Vixark (vixark@outlook.com).
@@ -188,8 +188,19 @@ namespace SimpleOps.Legal {
                 return Falso(out mensaje, "El tipo de documento no es venta ni nota crédito ni nota débito.");
 
             var ventaNota = notaCrédito?.Venta ?? notaDébito?.Venta;
+            var inicioDescuento = notaCrédito?.InicioPeríodoDescuento?.Date;
+            var finDescuento = notaCrédito?.FinPeríodoDescuento?.Date;
 
-            if (notaCrédito != null || notaDébito != null) {
+            if (inicioDescuento.HasValue || finDescuento.HasValue) {
+
+                if (notaCrédito?.Razón != RazónNotaCrédito.DescuentoVolumen)
+                    return Falso(out mensaje, "El período de compras solo se admite para un descuento por volumen.");
+                if (!inicioDescuento.HasValue || !finDescuento.HasValue)
+                    return Falso(out mensaje, "Indica InicioPeríodoDescuento y FinPeríodoDescuento en la nota crédito.");
+                if (inicioDescuento.Value > finDescuento.Value)
+                    return Falso(out mensaje, "El inicio del período de descuento es posterior al fin.");
+
+            } else if (notaCrédito != null || notaDébito != null) {
 
                 if (ventaNota == null) 
                     return Falso(out mensaje, "No se proporcionó ningún dato de la venta asociada a la nota.");
@@ -600,11 +611,11 @@ namespace SimpleOps.Legal {
             document.DocumentCurrencyCode = new DocumentCurrencyCodeType { Value = Validar(moneda, "3") }; // 1..1 FAD15 En la documentación se saltan la FAD14...
             document.LineCountNumeric = new LineCountNumericType { Value = Validar(Documento.Líneas.Count, "1..6") }; // 1..1 FAD16.
 
-            if (ventaNota != null && (notaCrédito != null || notaDébito != null)) { // Nunca ventaNota será nula porque se verifica más arriba. Se pone en el condicional solo para que no saque advertencia de la posibilidad que sea nula en las líneas inferiores.
+            if (inicioDescuento.HasValue || ventaNota != null) { // Un rebate puede cubrir varios meses. Las notas que vienen de una factura conservan el mes calculado con su fecha.
 
-                document.InvoicePeriod = new PeriodType[] { new PeriodType { // 0..1 FAE01. Grupo de campos relativos al periodo contable de la factura afectada con la nota. No se encontró documentación de la DIAN que lo aclarará, pero el experto en este video sugiere que sea el periodo contable mensual de la factura afectada: https://www.youtube.com/watch?v=fRLKZY_VM8I&t=3565s. Es obligatorio poner estas fechas para notas que no tengan como referencia una factura específica. Y en términos generales es el sistema que usa SimpleOps para evitar que el usuario tenga que llevar un control externo de las facturas y sus CUFE.
-                    StartDate = new StartDateType { Value = ventaNota.FechaHora.InicioMes() }, // 1..1 FAB07.
-                    EndDate = new EndDateType { Value = ventaNota.FechaHora.FinMes() } // 1..1 FAB08.
+                document.InvoicePeriod = new PeriodType[] { new PeriodType {
+                    StartDate = new StartDateType { Value = inicioDescuento ?? ventaNota!.FechaHora.InicioMes() }, // 1..1 FAB07.
+                    EndDate = new EndDateType { Value = finDescuento ?? ventaNota!.FechaHora.FinMes() } // 1..1 FAB08.
                 }};
 
             } else { // Factura.
